@@ -3,7 +3,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 
-#define TOMBSTONE 0x1
+#define TOMBSTONE ((char *)0x1)
 
 size_t hash(char *val, int capacity){
     size_t hash = 0xf1337abcd12ef;
@@ -20,13 +20,15 @@ size_t hash(char *val, int capacity){
 }
 
 //fn kv_put
+//  Fn puts new entrie to db.
+//
 //params:
 //  - db: a pointer to the db,
 //  - key: a pointer to the key value
 //  - value: a pointer to value itself.
 //
 //returns: 
-// the index of key, otherwise on error, returns -1 on not found return -2
+//  the index of key, otherwise on error, returns -1 on not found return -2
 int kv_put(kv_t *db, char *key, char *value){
     if (!db || !key || !value) return -1;
     
@@ -37,14 +39,14 @@ int kv_put(kv_t *db, char *key, char *value){
         kv_entry_t *entry = &db->entries[real_idx];
 
         if (entry->key && 
-            entry->key != (void*)TOMBSTONE &&
+            entry->key != TOMBSTONE &&
             !strcmp(entry->key, key)){
             char *newval = strdup(value);
             if (!newval) return -1;
             entry->value = newval;
         }
 
-        if (!entry->key || entry->key == (void*)TOMBSTONE){
+        if (!entry->key || entry->key == TOMBSTONE){
             char *newval = strdup(value);
 
             char *newkey = strdup(key);
@@ -62,6 +64,14 @@ int kv_put(kv_t *db, char *key, char *value){
     return -2;
 }
 
+//fn: kv_print
+//  Prints all entries in db.
+//
+//params:
+//  -db: a pointer to db.
+//
+//returns:
+//  number of printed entries or -1 while error occured
 int kv_print(kv_t *db) {
     if(db == NULL) return -1;
 
@@ -79,7 +89,14 @@ int kv_print(kv_t *db) {
     return printed_count;
 }
 
-
+//fn kv_init
+//  Initializes db with given cacity
+//
+//Parmas:
+//  -capacity: capacity of db to be created
+//
+//Returns:
+//  -pointer to db or NULL while error occured
 kv_t *kv_init(size_t capacity) {
     if (capacity == 0) return NULL;
 
@@ -93,4 +110,15 @@ kv_t *kv_init(size_t capacity) {
     if (table->entries == NULL) return NULL;
 
     return table;
+}
+
+kv_entry_t *kv_get(kv_t *db, char *key) {
+    if((db == NULL) || key == NULL) return NULL;
+    
+    size_t original_idx = hash(key, db->capacity);
+    for(size_t i = original_idx; i < db->capacity-1; i++) {
+        if(!db->entries[i].key) return NULL;
+        if(!strcmp(db->entries[i].key, key)) return &db->entries[i];
+    }
+    return NULL;
 }
