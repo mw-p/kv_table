@@ -112,13 +112,29 @@ kv_t *kv_init(size_t capacity) {
     return table;
 }
 
-kv_entry_t *kv_get(kv_t *db, char *key) {
-    if((db == NULL) || key == NULL) return NULL;
+char *kv_get(kv_t *db, char *key) {
+    if(!db || !key) return NULL;
     
     size_t original_idx = hash(key, db->capacity);
-    for(size_t i = original_idx; i < db->capacity-1; i++) {
-        if(!db->entries[i].key) return NULL;
-        if(!strcmp(db->entries[i].key, key)) return &db->entries[i];
+
+    for(size_t i = 0; i < db->capacity-1; i++) {
+
+        size_t idx = (original_idx + 1) % db->capacity;
+
+        if(!db->entries[idx].key) return NULL;
+
+        if(db->entries[idx].key && !strcmp(db->entries[idx].key, key)) 
+            return db->entries[idx].value;
     }
     return NULL;
+}
+
+void kv_free(kv_t *db) {
+    for(size_t i = 0; i< db->capacity; i++) {
+        free(db->entries[i].key);
+        free(db->entries[i].value);
+    }
+    free(db->entries);
+    free(db);
+    return;
 }

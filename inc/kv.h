@@ -17,7 +17,8 @@ typedef struct {
 kv_t *kv_init(size_t capacity);
 int kv_put(kv_t *db, char *key, char *value);
 int kv_print(kv_t *db);
-kv_entry_t *kv_get(kv_t *db, char *key);
+char *kv_get(kv_t *db, char *key);
+void kv_free(kv_t *db);
 
 
 #endif

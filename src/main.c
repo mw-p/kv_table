@@ -1,19 +1,21 @@
 #include <stdio.h>
+#include <stdlib.h>
+#include <assert.h>
+#include <string.h>
 #include <kv.h>
 
 
 int main() {
-    kv_t *table = kv_init(3);
+    kv_t *db = kv_init(4);
+    kv_put(db, "name", "alice");
+    kv_put(db, "name", "alice1");
+    kv_put(db, "name", "alice2");
+    kv_put(db, "name", "alice3");
+    kv_put(db, "name", "alice4");
 
-    printf("%p \n", table);
-    kv_put(table, "hihi", "haha");
-    kv_put(table, "hehe", "hoho");
-    kv_put(table, "lala", "hoho");
-    
-    kv_print(table);
-    kv_entry_t *x = kv_get(table, "hihii");
-    printf("\n\nPointer found: %p \n", x);
-    if(x) {
-        printf("key: %s value: %s\n", x->key, x->value);
-    }
+    kv_print(db);
+    assert(strcmp(kv_get(db, "name"), "alice") == 0);
+    assert(kv_get(db, "missing") == NULL);
+
+    kv_free(db);
 }
