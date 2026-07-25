@@ -34,7 +34,7 @@ int kv_put(kv_t *db, char *key, char *value){
     
     size_t idx = hash(key, db->capacity);
 
-    for (int i = 0; i< db->capacity - 1; i++){
+    for (size_t i = 0; i< db->capacity - 1; i++){
         size_t real_idx = (idx + i) % db->capacity;
         kv_entry_t *entry = &db->entries[real_idx];
 
@@ -44,6 +44,7 @@ int kv_put(kv_t *db, char *key, char *value){
             char *newval = strdup(value);
             if (!newval) return -1;
             entry->value = newval;
+            return real_idx;
         }
 
         if (!entry->key || entry->key == TOMBSTONE){
@@ -77,9 +78,9 @@ int kv_print(kv_t *db) {
 
     int printed_count = 0;
 
-    for(int i = 0; i < db->capacity; i++) {
+    for(size_t i = 0; i < db->capacity; i++) {
         if (db->entries[i].key) {
-                printf("[%d] %s: %s\n",
+                printf("[%ld] %s: %s\n",
                     i,
                     db->entries[i].key, 
                     db->entries[i].value);
@@ -112,20 +113,27 @@ kv_t *kv_init(size_t capacity) {
     return table;
 }
 
-char *kv_get(kv_t *db, char *key) {
-    if(!db || !key) return NULL;
-    
+char *kv_get(kv_t *db, char *key)
+{
+    if (!db || !key)
+        return NULL;
+
     size_t original_idx = hash(key, db->capacity);
 
-    for(size_t i = 0; i < db->capacity-1; i++) {
+    for (size_t i = 0; i < db->capacity; i++) {
+        size_t idx = (original_idx + i) % db->capacity;
+        kv_entry_t *entry = &db->entries[idx];
 
-        size_t idx = (original_idx + 1) % db->capacity;
+        if (entry->key == NULL)
+            return NULL;
 
-        if(!db->entries[idx].key) return NULL;
+        if (entry->key == TOMBSTONE)
+            continue;
 
-        if(db->entries[idx].key && !strcmp(db->entries[idx].key, key)) 
-            return db->entries[idx].value;
+        if (strcmp(entry->key, key) == 0)
+            return entry->value;
     }
+
     return NULL;
 }
 
